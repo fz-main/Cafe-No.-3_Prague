@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cafe No. 3 — Praha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F5EFE6;
+    --espresso: #1A0E06;
+    --caramel: #C8936C;
+    --gold: #D4A853;
+    --dark: #0D0905;
+    --muted: #7A6A5A;
+    --light: #FAF7F3;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    background: var(--dark);
+    color: var(--cream);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: width .2s, height .2s, background .2s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid var(--caramel);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all .15s ease-out;
+    opacity: 0.6;
+  }
+  @media (hover: none) { .cursor, .cursor-ring { display: none; } body { cursor: auto; } }
+
+  /* LOADER */
+  #loader {
+    position: fixed;
+    inset: 0;
+    background: var(--dark);
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+  }
+  .loader-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(120px, 25vw, 280px);
+    font-weight: 300;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--caramel);
+    letter-spacing: -0.05em;
+    line-height: 1;
+    opacity: 0;
+    animation: loaderReveal 0.8s cubic-bezier(0.16,1,0.3,1) 0.3s forwards;
+  }
+  .loader-text {
+    font-family: 'DM Mono', monospace;
+    font-size: clamp(10px, 2vw, 13px);
+    letter-spacing: 0.35em;
+    color: var(--muted);
+    text-transform: uppercase;
+    opacity: 0;
+    animation: loaderReveal 0.8s ease 0.7s forwards;
+  }
+  .loader-line {
+    width: 0;
+    height: 1px;
+    background: var(--gold);
+    margin: 24px 0;
+    animation: loaderLine 1.4s cubic-bezier(0.87,0,0.13,1) 0.5s forwards;
+  }
+  .loader-progress {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    opacity: 0;
+    animation: loaderReveal 0.5s ease 1.2s forwards;
+  }
+  @keyframes loaderReveal {
+    to { opacity: 1; }
+  }
+  @keyframes loaderLine {
+    to { width: min(300px, 50vw); }
+  }
+  #loader.fade-out {
+    animation: loaderFade 0.8s cubic-bezier(0.4,0,0.6,1) forwards;
+  }
+  @keyframes loaderFade {
+    to { opacity: 0; pointer-events: none; }
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    padding: 24px 5vw;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background 0.4s, padding 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(13, 9, 5, 0.92);
+    backdrop-filter: blur(16px);
+    padding: 16px 5vw;
+    border-bottom: 1px solid rgba(200,147,108,0.1);
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--cream);
+    text-decoration: none;
+    letter-spacing: 0.02em;
+  }
+  .nav-logo span { color: var(--gold); }
+  .nav-links {
+    display: flex;
+    gap: 40px;
+    list-style: none;
+    align-items: center;
+  }
+  .nav-links a {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.3s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0;
+    width: 0; height: 1px;
+    background: var(--gold);
+    transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--cream); }
+  .nav-links a:hover::after { width: 100%; }
+  .lang-switcher {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .lang-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+  .lang-btn.active, .lang-btn:hover {
+    color: var(--gold);
+    background: rgba(212,168,83,0.08);
+  }
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 4px;
+  }
+  .hamburger span {
+    width: 24px; height: 1px;
+    background: var(--cream);
+    display: block;
+    transition: all 0.3s;
+  }
+  @media (max-width: 768px) {
+    .hamburger { display: flex; }
+    .nav-links {
+      position: fixed;
+      top: 0; right: -100%;
+      height: 100vh; width: 70vw;
+      background: var(--espresso);
+      flex-direction: column;
+      justify-content: center;
+      gap: 32px;
+      transition: right 0.4s cubic-bezier(0.4,0,0.2,1);
+      border-left: 1px solid rgba(200,147,108,0.15);
+    }
+    .nav-links.open { right: 0; }
+    .nav-links a { font-size: 13px; }
+    .lang-switcher { display: none; }
+  }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    background: var(--dark);
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 70% 40%, rgba(200,147,108,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 20% 70%, rgba(212,168,83,0.06) 0%, transparent 60%);
+  }
+  .hero-grain {
+    position: absolute;
+    inset: 0;
+    opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-size: 256px;
+  }
+  .hero-number {
+    position: absolute;
+    right: -2vw;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(180px, 28vw, 380px);
+    font-weight: 300;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(200,147,108,0.08);
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+  }
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 900px;
+    padding: 0 5vw;
+    text-align: center;
+  }
+  .hero-label {
+    font-family: 'DM Mono', monospace;
+    font-size: clamp(9px, 1.5vw, 11px);
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 32px;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 0.8s ease 2s forwards;
+  }
+  .hero-title {
+    font-size: clamp(52px, 10vw, 130px);
+    font-weight: 300;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    color: var(--cream);
+    opacity: 0;
+    transform: translateY(40px);
+    animation: fadeUp 1s cubic-bezier(0.16,1,0.3,1) 2.2s forwards;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--caramel);
+  }
+  .hero-subtitle {
+    margin-top: 28px;
+    font-size: clamp(16px, 2.5vw, 22px);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--muted);
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 0.8s ease 2.5s forwards;
+  }
+  .hero-divider {
+    width: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 40px auto;
+    animation: growLine 1s ease 2.8s forwards;
+  }
+  .hero-meta {
+    display: flex;
+    gap: 48px;
+    justify-content: center;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 3.1s forwards;
+  }
+  .hero-meta-item {
+    text-align: center;
+  }
+  .hero-meta-item .label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 6px;
+  }
+  .hero-meta-item .value {
+    font-size: 20px;
+    font-weight: 300;
+    color: var(--cream);
+  }
+  .scroll-hint {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease 3.5s forwards;
+  }
+  .scroll-hint span {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .scroll-line {
+    width: 1px;
+    height: 48px;
+    background: linear-gradient(180deg, var(--gold), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.2); }
+  }
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes growLine {
+    to { width: min(300px, 60vw); }
+  }
+
+  /* SECTIONS */
+  section { padding: clamp(80px, 12vw, 140px) 5vw; }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .section-label::before {
+    content: '';
+    width: 32px; height: 1px;
+    background: var(--gold);
+    flex-shrink: 0;
+  }
+  .section-title {
+    font-size: clamp(36px, 6vw, 80px);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--cream);
+    margin-bottom: 24px;
+  }
+  .section-title em { font-style: italic; color: var(--caramel); }
+
+  /* ABOUT / ADVANTAGES */
+  #about {
+    background: var(--espresso);
+    position: relative;
+    overflow: hidden;
+  }
+  #about::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 40%; height: 100%;
+    background: radial-gradient(ellipse at right center, rgba(212,168,83,0.05) 0%, transparent 70%);
+  }
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    max-width: 1200px;
+    margin: 0 auto;
+    align-items: center;
+  }
+  .about-text { position: relative; z-index: 1; }
+  .about-text p {
+    font-size: clamp(16px, 2vw, 20px);
+    font-weight: 300;
+    line-height: 1.8;
+    color: rgba(245,239,230,0.75);
+    margin-bottom: 24px;
+  }
+  .rating-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid rgba(212,168,83,0.3);
+    padding: 16px 24px;
+    border-radius: 2px;
+    margin-top: 16px;
+  }
+  .rating-num {
+    font-size: 40px;
+    font-weight: 300;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .rating-stars { color: var(--gold); font-size: 14px; }
+  .rating-text {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .advantages-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+  }
+  .adv-card {
+    background: rgba(245,239,230,0.03);
+    padding: 32px 28px;
+    border: 1px solid rgba(200,147,108,0.08);
+    transition: background 0.3s, border-color 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .adv-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 0; height: 2px;
+    background: var(--gold);
+    transition: width 0.4s;
+  }
+  .adv-card:hover::before { width: 100%; }
+  .adv-card:hover { background: rgba(245,239,230,0.05); border-color: rgba(200,147,108,0.2); }
+  .adv-icon {
+    font-size: 28px;
+    margin-bottom: 16px;
+  }
+  .adv-title {
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--cream);
+    margin-bottom: 8px;
+  }
+  .adv-desc {
+    font-size: 14px;
+    font-weight: 300;
+    color: var(--muted);
+    line-height: 1.6;
+    font-family: 'DM Mono', monospace;
+  }
+  @media (max-width: 900px) {
+    .about-grid { grid-template-columns: 1fr; gap: 48px; }
+  }
+  @media (max-width: 560px) {
+    .advantages-grid { grid-template-columns: 1fr; }
+  }
+
+  /* SERVICES */
+  #services {
+    background: var(--dark);
+    position: relative;
+  }
+  .services-header {
+    max-width: 1200px;
+    margin: 0 auto 64px;
+  }
+  .services-list {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+  .service-card {
+    background: rgba(245,239,230,0.02);
+    border: 1px solid rgba(200,147,108,0.07);
+    padding: 48px 36px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s;
+    cursor: default;
+  }
+  .service-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(212,168,83,0.05) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .service-card:hover { border-color: rgba(212,168,83,0.2); transform: translateY(-4px); }
+  .service-card:hover::after { opacity: 1; }
+  .service-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    margin-bottom: 24px;
+  }
+  .service-icon { font-size: 36px; margin-bottom: 20px; }
+  .service-title {
+    font-size: clamp(20px, 2.5vw, 28px);
+    font-weight: 300;
+    color: var(--cream);
+    margin-bottom: 12px;
+    line-height: 1.2;
+  }
+  .service-desc {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.7;
+    font-family: 'DM Mono', monospace;
+    font-weight: 300;
+  }
+  @media (max-width: 900px) {
+    .services-list { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 560px) {
+    .services-list { grid-template-columns: 1fr; }
+  }
+
+  /* MENU / ASSORTMENT */
+  #menu {
+    background: var(--espresso);
+    position: relative;
+    overflow: hidden;
+  }
+  #menu::before {
+    content: 'MENU';
+    position: absolute;
+    right: -5vw;
+    bottom: -10%;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(100px, 20vw, 220px);
+    font-weight: 300;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(200,147,108,0.04);
+    pointer-events: none;
+    user-select: none;
+  }
+  .menu-header {
+    max-width: 1200px;
+    margin: 0 auto 64px;
+  }
+  .menu-tabs {
+    display: flex;
+    gap: 0;
+    max-width: 1200px;
+    margin: 0 auto 48px;
+    border-bottom: 1px solid rgba(200,147,108,0.15);
+    overflow-x: auto;
+  }
+  .menu-tab {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 12px 28px;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.3s;
+    white-space: nowrap;
+  }
+  .menu-tab.active, .menu-tab:hover {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+  }
+  .menu-panel { display: none; max-width: 1200px; margin: 0 auto; }
+  .menu-panel.active { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 2px; }
+  .menu-item {
+    background: rgba(245,239,230,0.02);
+    border: 1px solid rgba(200,147,108,0.07);
+    padding: 32px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .menu-item:hover { background: rgba(245,239,230,0.05); }
+  .menu-item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .menu-item-name {
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--cream);
+    line-height: 1.3;
+  }
+  .menu-item-price {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    color: var(--gold);
+    white-space: nowrap;
+  }
+  .menu-item-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+    font-family: 'DM Mono', monospace;
+    font-weight: 300;
+  }
+  .menu-badge {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid rgba(212,168,83,0.3);
+    padding: 2px 8px;
+    border-radius: 2px;
+    margin-top: 4px;
+    align-self: flex-start;
+  }
+
+  /* CONTACT / MAP */
+  #contact {
+    background: var(--dark);
+    padding-bottom: 0;
+  }
+  .contact-header { max-width: 1200px; margin: 0 auto 64px; }
+  .contact-grid {
+    max-width: 1200px;
+    margin: 0 auto 0;
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 64px;
+    align-items: start;
+    padding-bottom: clamp(60px, 10vw, 120px);
+  }
+  .contact-info { }
+  .contact-item {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 36px;
+    padding-bottom: 36px;
+    border-bottom: 1px solid rgba(200,147,108,0.1);
+  }
+  .contact-item:last-child { border-bottom: none; }
+  .contact-icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+  .contact-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+    display: block;
+  }
+  .contact-value {
+    font-size: 18px;
+    font-weight: 300;
+    color: var(--cream);
+    line-height: 1.5;
+  }
+  .contact-value a {
+    color: var(--cream);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .contact-value a:hover { color: var(--gold); }
+  .hours-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 24px;
+  }
+  .hours-row {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .hours-row span { color: var(--caramel); }
+  .map-wrapper {
+    border-radius: 2px;
+    overflow: hidden;
+    border: 1px solid rgba(200,147,108,0.12);
+    position: relative;
+  }
+  .map-wrapper iframe {
+    width: 100%;
+    height: 420px;
+    border: none;
+    display: block;
+    filter: grayscale(30%) contrast(1.1);
+  }
+  @media (max-width: 900px) {
+    .contact-grid { grid-template-columns: 1fr; gap: 48px; }
+    .map-wrapper iframe { height: 300px; }
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--espresso);
+    border-top: 1px solid rgba(200,147,108,0.1);
+    padding: 40px 5vw;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--cream);
+  }
+  .footer-logo span { color: var(--gold); }
+  .footer-copy {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-align: center;
+  }
+  .footer-langs {
+    display: flex;
+    gap: 12px;
+  }
+  .footer-langs button {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .footer-langs button:hover, .footer-langs button.active { color: var(--gold); }
+
+  /* SCROLL REVEAL */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s cubic-bezier(0.16,1,0.3,1), transform 0.8s cubic-bezier(0.16,1,0.3,1);
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* MOBILE LANG */
+  .mobile-lang {
+    display: none;
+    gap: 8px;
+    margin-top: 24px;
+    justify-content: center;
+  }
+  @media (max-width: 768px) {
+    .mobile-lang { display: flex; }
+    .nav-links .mobile-lang { display: flex; }
+  }
+
+  /* Smooth decorative line */
+  .deco-line {
+    width: 60px; height: 1px;
+    background: var(--gold);
+    margin: 24px 0;
+  }
+
+  /* open hours badge */
+  .open-now {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(100,200,100,0.08);
+    border: 1px solid rgba(100,200,100,0.2);
+    padding: 4px 12px;
+    border-radius: 2px;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #7bc47f;
+    margin-top: 8px;
+  }
+  .open-dot {
+    width: 6px; height: 6px;
+    background: #7bc47f;
+    border-radius: 50%;
+    animation: blink 2s ease-in-out infinite;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; } 50% { opacity: 0.3; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-number">3</div>
+  <div class="loader-line"></div>
+  <div class="loader-text">Café No. 3 — Praha</div>
+  <div class="loader-progress" id="loaderProgress">Loading…</div>
+</div>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">Café <span>No.</span> 3</a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#about" data-i18n="nav_about">O nás</a></li>
+    <li><a href="#services" data-i18n="nav_services">Služby</a></li>
+    <li><a href="#menu" data-i18n="nav_menu">Menu</a></li>
+    <li><a href="#contact" data-i18n="nav_contact">Kontakt</a></li>
+    <li>
+      <div class="lang-switcher">
+        <button class="lang-btn active" onclick="setLang('cs')">CS</button>
+        <button class="lang-btn" onclick="setLang('en')">EN</button>
+        <button class="lang-btn" onclick="setLang('de')">DE</button>
+        <button class="lang-btn" onclick="setLang('ru')">RU</button>
+      </div>
+    </li>
+  </ul>
+  <button class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grain"></div>
+  <div class="hero-number">3</div>
+  <div class="hero-content">
+    <p class="hero-label" data-i18n="hero_label">Staré Město · Praha · Od roku 2014</p>
+    <h1 class="hero-title">Café <em>No.</em> 3</h1>
+    <p class="hero-subtitle" data-i18n="hero_sub">Malá kavárna s velkou duší ve středu Prahy</p>
+    <div class="hero-divider"></div>
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <span class="label" data-i18n="meta_rating">Hodnocení</span>
+        <span class="value">4.7 ★</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="label" data-i18n="meta_address">Adresa</span>
+        <span class="value">Jakubská 3</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="label" data-i18n="meta_open">Otevřeno</span>
+        <span class="value">10:00 – 19:00</span>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span data-i18n="scroll">Scrollujte</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ABOUT / ADVANTAGES -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <div class="section-label" data-i18n="about_label">O nás</div>
+      <h2 class="section-title" data-i18n="about_title">Místo kde<br><em>čas zpomalí</em></h2>
+      <div class="deco-line"></div>
+      <p data-i18n="about_p1">Café No. 3 je útulná kavárna skrytá v srdci Starého Města na adrese Jakubská 3. Čtyři stoly, domácí jídlo, přátelský personál — to je vše, co potřebujete.</p>
+      <p data-i18n="about_p2">Nabízíme výběr kávy, domácí palačinky, croque-monsieur a slavnou horkou čokoládu, která předčí i ty nejlepší čokoládovny v Praze.</p>
+      <div class="rating-badge">
+        <div class="rating-num">4.7</div>
+        <div>
+          <div class="rating-stars">★★★★★</div>
+          <div class="rating-text" data-i18n="rating_text">Google hodnocení</div>
+        </div>
+      </div>
+    </div>
+    <div class="advantages-grid reveal reveal-delay-2">
+      <div class="adv-card">
+        <div class="adv-icon">☕</div>
+        <div class="adv-title" data-i18n="adv1_title">Prémiová káva</div>
+        <div class="adv-desc" data-i18n="adv1_desc">Cappuccino, latte, flat white — každý šálek připravujeme s láskou přímo majitelem.</div>
+      </div>
+      <div class="adv-card">
+        <div class="adv-icon">🥐</div>
+        <div class="adv-title" data-i18n="adv2_title">Domácí jídlo</div>
+        <div class="adv-desc" data-i18n="adv2_desc">Vše je připravováno čerstvě. Palačinky, sendviče a croque-monsieur — jen to nejlepší.</div>
+      </div>
+      <div class="adv-card">
+        <div class="adv-icon">📍</div>
+        <div class="adv-title" data-i18n="adv3_title">Skvělá poloha</div>
+        <div class="adv-desc" data-i18n="adv3_desc">Kroky od Náměstí Republiky, v klidné uličce Starého Města. Ideální zastávka během procházky.</div>
+      </div>
+      <div class="adv-card">
+        <div class="adv-icon">🌿</div>
+        <div class="adv-title" data-i18n="adv4_title">Vegetariánské volby</div>
+        <div class="adv-desc" data-i18n="adv4_desc">Nabízíme řadu jídel pro vegetariány. Příroda i chuť v každém soustu.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="services-header reveal">
+    <div class="section-label" data-i18n="serv_label">Naše služby</div>
+    <h2 class="section-title" data-i18n="serv_title">Co <em>nabízíme</em></h2>
+  </div>
+  <div class="services-list">
+    <div class="service-card reveal">
+      <div class="service-num">01</div>
+      <div class="service-icon">☕</div>
+      <div class="service-title" data-i18n="s1_title">Specialitní káva</div>
+      <div class="service-desc" data-i18n="s1_desc">Espresso, americano, cappuccino, latte, flat white. Každý šálek je malé umění. Připravujeme s precizností a vášní.</div>
+    </div>
+    <div class="service-card reveal reveal-delay-1">
+      <div class="service-num">02</div>
+      <div class="service-icon">🍫</div>
+      <div class="service-title" data-i18n="s2_title">Horká čokoláda</div>
+      <div class="service-desc" data-i18n="s2_desc">Naše domácí horká čokoláda je legendou. Hosté ji popisují jako nejlepší v celé Praze — hustá, sametová, opravdová.</div>
+    </div>
+    <div class="service-card reveal reveal-delay-2">
+      <div class="service-num">03</div>
+      <div class="service-icon">🥞</div>
+      <div class="service-title" data-i18n="s3_title">Snídaně & Brunch</div>
+      <div class="service-desc" data-i18n="s3_desc">Domácí palačinky, croque-monsieur, tunové sendviče. Ideální začátek dne v srdci Prahy.</div>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-num">04</div>
+      <div class="service-icon">🍺</div>
+      <div class="service-title" data-i18n="s4_title">Pivo & nápoje</div>
+      <div class="service-desc" data-i18n="s4_desc">Vybíráme skvělá česká piva a nealko nápoje. Mulled wine v zimě — ta pravá pražská pohoda.</div>
+    </div>
+    <div class="service-card reveal reveal-delay-1">
+      <div class="service-num">05</div>
+      <div class="service-icon">🎂</div>
+      <div class="service-title" data-i18n="s5_title">Dezerty</div>
+      <div class="service-desc" data-i18n="s5_desc">Borůvkové palačinky, zmrzlina, čokoládová pusinka. Sladká tečka za každou návštěvou.</div>
+    </div>
+    <div class="service-card reveal reveal-delay-2">
+      <div class="service-num">06</div>
+      <div class="service-icon">📶</div>
+      <div class="service-title" data-i18n="s6_title">Wi-Fi & Pohoda</div>
+      <div class="service-desc" data-i18n="s6_desc">Bezplatné Wi-Fi, přátelský personál a atmosféra, kde se vám nebude chtít odejít. Bez rezervace, platba kartou i hotovostí.</div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section id="menu">
+  <div class="menu-header reveal">
+    <div class="section-label" data-i18n="menu_label">Nabídka</div>
+    <h2 class="section-title" data-i18n="menu_title">Náš <em>sortiment</em></h2>
+  </div>
+  <div class="menu-tabs">
+    <button class="menu-tab active" onclick="switchTab('coffee')" data-i18n="tab_coffee">Káva</button>
+    <button class="menu-tab" onclick="switchTab('food')" data-i18n="tab_food">Jídlo</button>
+    <button class="menu-tab" onclick="switchTab('drinks')" data-i18n="tab_drinks">Nápoje</button>
+    <button class="menu-tab" onclick="switchTab('desserts')" data-i18n="tab_desserts">Dezerty</button>
+  </div>
+  <div class="menu-panel active" id="panel-coffee">
+    <div class="menu-item reveal">
+      <div class="menu-item-top">
+        <div class="menu-item-name">Espresso</div>
+        <div class="menu-item-price">55 Kč</div>
+      </div>
+      <div class="menu-item-desc" data-i18n="m_espresso">Silné a aromatické — základ každé dobré kavárny.</div>
+    </div>
+    <div class="menu-item reveal reveal-delay-1">
+      <div class="menu-item-top">
+        <div class="menu-item-name">Cappuccino</div>
+        <div class="menu-item-price">75 Kč</div>
+      </div>
+      <div class="menu-item-desc" data-i18n="m_cappuccino">Dokonalá rovnováha espressa a mléčné pěny.</div>
+      <span class="menu-badge" data-i18n="badge_popular">Oblíbené</span>
+    </div>
+    <div class="menu-item reveal reveal-delay-2">
+      <div class="menu-item-top">
+        <div class="menu-item-name">Flat White</div>
+        <div class="menu-item-price">80 Kč</div>
+      </div>
+      <div class="menu-item-desc" data-i18n="m_flatwhite">Australský styl — silnější a sametovější než latte.</div>
+    </div>
+    <div class="menu-item reveal">
+      <div class="menu-item-top">
+        <div class="menu-item-name">Latte</div>
+        <div class="menu-item-price">75 Kč</div>
+      </div>
+      <div class="menu-item-desc" data-i18n="m_latte">Jemné a mléčné. Ideální pro klidné ráno.</div>
+    </div>
+    <div class="menu-item reveal reveal-delay-1">
+      <div class="menu-item-top">
+        <div class="menu-item-name">Americano</div>
+        <div class="menu-item-price">60 Kč</div>
+      </div>
+      <div class="menu-item-desc" data-i18n="m_americano">Espresso s horkou vodou — čisté a osvěžující.</div>
+    </div>
+    <div class="menu-item reveal reveal-delay-2">
+      <div class="menu-item-top">
+        <div class="menu-item-name">Horká čokoláda</div>
+        <div class="menu-item-price">85 Kč</div>
+      </div>
+      <div class="menu-item-desc" data-i18n="m_hotchoc">Legendární domácí horká čokoláda. Hustá a sametová.</div>
+      <span class="menu-badge" data-i18n="badge_best">Nejlepší v Praze</span>
+    </div>
+  </div>
+  <div class="menu-panel" id="panel-food">
+    <div class="menu-item reveal">
+      <div class="menu-item-top">
+        <div class="menu-item-name">Croque-Monsieur</div>
+        <div class="menu-item-price">145 Kč</div>
+      </div>
+      <div class="menu-item-desc" data-i18n="m_croque">Klasický francouzský sendvič se šunkou, sýrem a bešamelem. Grilovaný do zlatova.</div>
+      <span class="menu-badge" data-i18n="badge_popular">Oblíbené</span>
+    </div>
+    <div class="menu-item reveal reveal-delay-1">
+      <div class="menu-item-top">
+        <div class="menu-item-name" data-i18n="m_pancakes_name">Domácí palačinky</div>
+        <div class="menu-item-price">120 Kč</div>
+      </div>
+      <div class="menu-item-desc" data-i18n="m_pancakes">Nadýchané domácí palačinky s borůvkami nebo javorovým sirupem.</div>
+    </div>
+    <div class="menu-item reveal reveal-delay-2">
+      <div class="menu-item-top">
+        <div class="menu-item-name" data-i18n="m_tuna_name">Tunový sendvič</div>
+        <div class="menu-item-price">130 Kč</div>
+      </div>
+      <div class="menu-item-desc" data-i18n="m_tuna">Čerstvý tunový sendvič se salátem a majonézou. Lehký a sytý.</div>
+    </div>
+    <div class="menu-item reveal">
+      <div class="menu-item-top">
+        <div class="menu-item-name" data-i18n="m_club_name">Club Sandwich</div>
+        <div class="menu-item-price">155 Kč</div>
+      </div>
+      <div class="menu-item-desc" data-i18n="m_club">Vrstvený sendvič s kuřecím masem, slaninou a zeleninou.</div>
+    </div>
+  </div>
+  <div class="menu-panel" id="panel-drinks">
+    <div class="menu-item reveal">
+      <div class="menu-item-top">
+        <div class="menu-item-name" data-i18n="m_beer_name">České pivo</div>
+        <div class="menu-item-price">65 Kč</div>
+      </div>
+      <div class="menu-item-desc" data-i18n="m_beer">Výběr prémiových českých piv. Včetně Raptor Ale a dalších specialit.</div>
+    </div>
+    <div class="menu-item reveal reveal-delay-1">
+      <div class="menu-item-top">
+        <div class="menu-item-name" data-i18n="m_mulled_name">Svařené víno</div>
+        <div class="menu-item-price">70 Kč</div>
+      </div>
+      <div class="menu-item-desc" data-i18n="m_mulled">Hřejivé svařené víno — sezónní specialita pro zimní měsíce.</div>
+      <span class="menu-badge" data-i18n="badge_seasonal">Sezónní</span>
+    </div>
+    <div class="menu-item reveal reveal-delay-2">
+      <div class="menu-item-top">
+        <div class="menu-item-name" data-i18n="m_juice_name">Čerstvé džusy</div>
+        <div class="menu-item-price">75 Kč</div>
+      </div>
+      <div class="menu-item-desc" data-i18n="m_juice">Pomerančový, jablečný nebo citrusový mix. Čerstvě připravený.</div>
+    </div>
+  </div>
+  <div class="menu-panel" id="panel-desserts">
+    <div class="menu-item reveal">
+      <div class="menu-item-top">
+        <div class="menu-item-name" data-i18n="m_icecream_name">Zmrzlina</div>
+        <div class="menu-item-price">55 Kč</div>
+      </div>
+      <div class="menu-item-desc" data-i18n="m_icecream">Prémiová zmrzlina v různých příchutích. Osvěžující pochoutka.</div>
+    </div>
+    <div class="menu-item reveal reveal-delay-1">
+      <div class="menu-item-top">
+        <div class="menu-item-name" data-i18n="m_meringue_name">Čokoládová pusinka</div>
+        <div class="menu-item-price">65 Kč</div>
+      </div>
+      <div class="menu-item-desc" data-i18n="m_meringue">Křehká pusinka s intenzivní čokoládovou náplní. Sladká dokonalost.</div>
+    </div>
+    <div class="menu-item reveal reveal-delay-2">
+      <div class="menu-item-top">
+        <div class="menu-item-name" data-i18n="m_bberry_name">Borůvkové palačinky</div>
+        <div class="menu-item-price">115 Kč</div>
+      </div>
+      <div class="menu-item-desc" data-i18n="m_bberry">Palačinky s čerstvými borůvkami a šlehačkou. Oblíbené u všech.</div>
+      <span class="menu-badge" data-i18n="badge_popular">Oblíbené</span>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT & MAP -->
+<section id="contact">
+  <div class="contact-header reveal">
+    <div class="section-label" data-i18n="cont_label">Kontakt</div>
+    <h2 class="section-title" data-i18n="cont_title">Navštivte <em>nás</em></h2>
+  </div>
+  <div class="contact-grid">
+    <div class="contact-info reveal">
+      <div class="contact-item">
+        <div class="contact-icon">📍</div>
+        <div>
+          <span class="contact-label" data-i18n="cl_address">Adresa</span>
+          <div class="contact-value">Jakubská 3<br>Praha 1, 110 00<br>Staré Město</div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">📞</div>
+        <div>
+          <span class="contact-label" data-i18n="cl_phone">Telefon</span>
+          <div class="contact-value"><a href="tel:+420602255918">+420 602 255 918</a></div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">✉️</div>
+        <div>
+          <span class="contact-label" data-i18n="cl_email">Email</span>
+          <div class="contact-value"><a href="mailto:cafeno3mail@gmail.com">cafeno3mail@gmail.com</a></div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">🕐</div>
+        <div>
+          <span class="contact-label" data-i18n="cl_hours">Otevírací doba</span>
+          <div class="hours-grid">
+            <div class="hours-row"><span data-i18n="day_mon">Po–Pá</span></div>
+            <div class="hours-row">10:00 – 19:00</div>
+            <div class="hours-row"><span data-i18n="day_sat">So</span></div>
+            <div class="hours-row">10:00 – 19:00</div>
+            <div class="hours-row"><span data-i18n="day_sun">Ne</span></div>
+            <div class="hours-row" data-i18n="cl_closed">Zavřeno</div>
+          </div>
+          <div class="open-now">
+            <div class="open-dot"></div>
+            <span data-i18n="cl_open_now">Otevřeno nyní</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="map-wrapper reveal reveal-delay-2">
+      <iframe
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2560.0!2d14.425986!3d50.0883608!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x470b94ea4c581191%3A0x965832b81b721d16!2sCafe%20No.%203!5e0!3m2!1sen!2scz!4v1699999999999!5m2!1sen!2scz"
+        allowfullscreen="" loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        title="Cafe No. 3 Praha mapa">
+      </iframe>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Café <span>No.</span> 3</div>
+  <div class="footer-copy" data-i18n="footer_copy">© 2024 Café No. 3 Praha · Jakubská 3, Praha 1</div>
+  <div class="footer-langs">
+    <button class="active" onclick="setLang('cs')">CS</button>
+    <button onclick="setLang('en')">EN</button>
+    <button onclick="setLang('de')">DE</button>
+    <button onclick="setLang('ru')">RU</button>
+  </div>
+</footer>
+
+<script>
+// ── TRANSLATIONS ─────────────────────────────────────────
+const i18n = {
+  cs: {
+    nav_about: 'O nás', nav_services: 'Služby', nav_menu: 'Menu', nav_contact: 'Kontakt',
+    hero_label: 'Staré Město · Praha · Od roku 2014',
+    hero_sub: 'Malá kavárna s velkou duší ve středu Prahy',
+    meta_rating: 'Hodnocení', meta_address: 'Adresa', meta_open: 'Otevřeno',
+    scroll: 'Scrollujte',
+    about_label: 'O nás',
+    about_title: 'Místo kde\nčas zpomalí',
+    about_p1: 'Café No. 3 je útulná kavárna skrytá v srdci Starého Města na adrese Jakubská 3. Čtyři stoly, domácí jídlo, přátelský personál — to je vše, co potřebujete.',
+    about_p2: 'Nabízíme výběr kávy, domácí palačinky, croque-monsieur a slavnou horkou čokoládu, která předčí i ty nejlepší čokoládovny v Praze.',
+    rating_text: 'Google hodnocení',
+    adv1_title: 'Prémiová káva', adv1_desc: 'Cappuccino, latte, flat white — každý šálek připravujeme s láskou přímo majitelem.',
+    adv2_title: 'Domácí jídlo', adv2_desc: 'Vše je připravováno čerstvě. Palačinky, sendviče a croque-monsieur — jen to nejlepší.',
+    adv3_title: 'Skvělá poloha', adv3_desc: 'Kroky od Náměstí Republiky, v klidné uličce Starého Města. Ideální zastávka během procházky.',
+    adv4_title: 'Vegetariánské volby', adv4_desc: 'Nabízíme řadu jídel pro vegetariány. Příroda i chuť v každém soustu.',
+    serv_label: 'Naše služby', serv_title: 'Co nabízíme',
+    s1_title: 'Specialitní káva', s1_desc: 'Espresso, americano, cappuccino, latte, flat white. Každý šálek je malé umění.',
+    s2_title: 'Horká čokoláda', s2_desc: 'Naše domácí horká čokoláda je legendou. Hustá, sametová, opravdová.',
+    s3_title: 'Snídaně & Brunch', s3_desc: 'Domácí palačinky, croque-monsieur, tunové sendviče. Ideální začátek dne.',
+    s4_title: 'Pivo & nápoje', s4_desc: 'Skvělá česká piva a nealko nápoje. Mulled wine v zimě.',
+    s5_title: 'Dezerty', s5_desc: 'Borůvkové palačinky, zmrzlina, čokoládová pusinka.',
+    s6_title: 'Wi-Fi & Pohoda', s6_desc: 'Bezplatné Wi-Fi, přátelský personál, bez rezervace.',
+    menu_label: 'Nabídka', menu_title: 'Náš sortiment',
+    tab_coffee: 'Káva', tab_food: 'Jídlo', tab_drinks: 'Nápoje', tab_desserts: 'Dezerty',
+    m_espresso: 'Silné a aromatické — základ každé dobré kavárny.',
+    m_cappuccino: 'Dokonalá rovnováha espressa a mléčné pěny.',
+    m_flatwhite: 'Australský styl — silnější a sametovější než latte.',
+    m_latte: 'Jemné a mléčné. Ideální pro klidné ráno.',
+    m_americano: 'Espresso s horkou vodou — čisté a osvěžující.',
+    m_hotchoc: 'Legendární domácí horká čokoláda. Hustá a sametová.',
+    m_croque: 'Klasický francouzský sendvič se šunkou, sýrem a bešamelem.',
+    m_pancakes_name: 'Domácí palačinky', m_pancakes: 'Nadýchané domácí palačinky s borůvkami nebo javorovým sirupem.',
+    m_tuna_name: 'Tunový sendvič', m_tuna: 'Čerstvý tunový sendvič se salátem a majonézou.',
+    m_club_name: 'Club Sandwich', m_club: 'Vrstvený sendvič s kuřecím masem, slaninou a zeleninou.',
+    m_beer_name: 'České pivo', m_beer: 'Výběr prémiových českých piv. Včetně Raptor Ale.',
+    m_mulled_name: 'Svařené víno', m_mulled: 'Hřejivé svařené víno — sezónní specialita.',
+    m_juice_name: 'Čerstvé džusy', m_juice: 'Pomerančový, jablečný nebo citrusový mix.',
+    m_icecream_name: 'Zmrzlina', m_icecream: 'Prémiová zmrzlina v různých příchutích.',
+    m_meringue_name: 'Čokoládová pusinka', m_meringue: 'Křehká pusinka s intenzivní čokoládovou náplní.',
+    m_bberry_name: 'Borůvkové palačinky', m_bberry: 'Palačinky s čerstvými borůvkami a šlehačkou.',
+    badge_popular: 'Oblíbené', badge_best: 'Nejlepší v Praze', badge_seasonal: 'Sezónní',
+    cont_label: 'Kontakt', cont_title: 'Navštivte nás',
+    cl_address: 'Adresa', cl_phone: 'Telefon', cl_email: 'Email', cl_hours: 'Otevírací doba',
+    day_mon: 'Po–Pá', day_sat: 'So', day_sun: 'Ne', cl_closed: 'Zavřeno', cl_open_now: 'Otevřeno nyní',
+    footer_copy: '© 2024 Café No. 3 Praha · Jakubská 3, Praha 1',
+  },
+  en: {
+    nav_about: 'About', nav_services: 'Services', nav_menu: 'Menu', nav_contact: 'Contact',
+    hero_label: 'Old Town · Prague · Since 2014',
+    hero_sub: 'A small café with a big soul in the heart of Prague',
+    meta_rating: 'Rating', meta_address: 'Address', meta_open: 'Open',
+    scroll: 'Scroll',
+    about_label: 'About us',
+    about_title: 'A place where\ntime slows down',
+    about_p1: 'Café No. 3 is a cozy café hidden in the heart of Old Town at Jakubská 3. Four tables, homemade food, friendly staff — everything you need.',
+    about_p2: 'We offer specialty coffee, homemade pancakes, croque-monsieur and our famous hot chocolate, which surpasses even the best chocolate shops in Prague.',
+    rating_text: 'Google Rating',
+    adv1_title: 'Premium Coffee', adv1_desc: 'Cappuccino, latte, flat white — every cup crafted with care by the owner.',
+    adv2_title: 'Homemade Food', adv2_desc: 'Everything is freshly prepared. Pancakes, sandwiches and croque-monsieur — only the best.',
+    adv3_title: 'Great Location', adv3_desc: 'Steps from Náměstí Republiky, in a quiet alley of Old Town. Perfect stop on your walk.',
+    adv4_title: 'Vegetarian Options', adv4_desc: 'We offer a range of dishes for vegetarians. Nature and taste in every bite.',
+    serv_label: 'Our services', serv_title: 'What we offer',
+    s1_title: 'Specialty Coffee', s1_desc: 'Espresso, americano, cappuccino, latte, flat white. Each cup is a small art.',
+    s2_title: 'Hot Chocolate', s2_desc: 'Our homemade hot chocolate is legendary. Rich, velvety, authentic.',
+    s3_title: 'Breakfast & Brunch', s3_desc: 'Homemade pancakes, croque-monsieur, tuna sandwiches. Perfect start to the day.',
+    s4_title: 'Beer & Drinks', s4_desc: 'Great Czech beers and soft drinks. Mulled wine in winter.',
+    s5_title: 'Desserts', s5_desc: 'Blueberry pancakes, ice cream, chocolate meringue.',
+    s6_title: 'Wi-Fi & Comfort', s6_desc: 'Free Wi-Fi, friendly staff, no reservation needed.',
+    menu_label: 'Our Menu', menu_title: 'Our assortment',
+    tab_coffee: 'Coffee', tab_food: 'Food', tab_drinks: 'Drinks', tab_desserts: 'Desserts',
+    m_espresso: 'Strong and aromatic — the foundation of every great café.',
+    m_cappuccino: 'Perfect balance of espresso and milk foam.',
+    m_flatwhite: 'Australian style — stronger and creamier than latte.',
+    m_latte: 'Smooth and milky. Ideal for a quiet morning.',
+    m_americano: 'Espresso with hot water — clean and refreshing.',
+    m_hotchoc: 'Legendary homemade hot chocolate. Rich and velvety.',
+    m_croque: 'Classic French sandwich with ham, cheese and béchamel.',
+    m_pancakes_name: 'Homemade Pancakes', m_pancakes: 'Fluffy homemade pancakes with blueberries or maple syrup.',
+    m_tuna_name: 'Tuna Sandwich', m_tuna: 'Fresh tuna sandwich with lettuce and mayo. Light and filling.',
+    m_club_name: 'Club Sandwich', m_club: 'Layered sandwich with chicken, bacon and vegetables.',
+    m_beer_name: 'Czech Beer', m_beer: 'Selection of premium Czech beers. Including Raptor Ale.',
+    m_mulled_name: 'Mulled Wine', m_mulled: 'Warming mulled wine — seasonal winter speciality.',
+    m_juice_name: 'Fresh Juices', m_juice: 'Orange, apple or citrus mix. Freshly prepared.',
+    m_icecream_name: 'Ice Cream', m_icecream: 'Premium ice cream in various flavours.',
+    m_meringue_name: 'Chocolate Meringue', m_meringue: 'Crisp meringue with intense chocolate filling.',
+    m_bberry_name: 'Blueberry Pancakes', m_bberry: 'Pancakes with fresh blueberries and whipped cream.',
+    badge_popular: 'Popular', badge_best: 'Best in Prague', badge_seasonal: 'Seasonal',
+    cont_label: 'Contact', cont_title: 'Visit us',
+    cl_address: 'Address', cl_phone: 'Phone', cl_email: 'Email', cl_hours: 'Opening hours',
+    day_mon: 'Mon–Fri', day_sat: 'Sat', day_sun: 'Sun', cl_closed: 'Closed', cl_open_now: 'Open now',
+    footer_copy: '© 2024 Café No. 3 Prague · Jakubská 3, Praha 1',
+  },
+  de: {
+    nav_about: 'Über uns', nav_services: 'Leistungen', nav_menu: 'Speisekarte', nav_contact: 'Kontakt',
+    hero_label: 'Altstadt · Prag · Seit 2014',
+    hero_sub: 'Ein kleines Café mit großer Seele im Herzen von Prag',
+    meta_rating: 'Bewertung', meta_address: 'Adresse', meta_open: 'Geöffnet',
+    scroll: 'Scrollen',
+    about_label: 'Über uns',
+    about_title: 'Ein Ort wo\ndie Zeit langsamer wird',
+    about_p1: 'Café No. 3 ist ein gemütliches Café in der Altstadt, Jakubská 3. Vier Tische, hausgemachtes Essen, freundliches Personal — alles was Sie brauchen.',
+    about_p2: 'Wir bieten Spezialitätenkaffee, hausgemachte Pfannkuchen, Croque-Monsieur und unsere berühmte heiße Schokolade.',
+    rating_text: 'Google-Bewertung',
+    adv1_title: 'Premium-Kaffee', adv1_desc: 'Cappuccino, Latte, Flat White — jede Tasse mit Liebe vom Inhaber zubereitet.',
+    adv2_title: 'Hausgemachtes Essen', adv2_desc: 'Alles frisch zubereitet. Pfannkuchen, Sandwiches und Croque-Monsieur.',
+    adv3_title: 'Tolle Lage', adv3_desc: 'Nur wenige Schritte vom Náměstí Republiky in einer ruhigen Gasse der Altstadt.',
+    adv4_title: 'Vegetarische Optionen', adv4_desc: 'Wir bieten eine Reihe von Gerichten für Vegetarier.',
+    serv_label: 'Unsere Leistungen', serv_title: 'Was wir anbieten',
+    s1_title: 'Spezialitätenkaffee', s1_desc: 'Espresso, Americano, Cappuccino, Latte, Flat White.',
+    s2_title: 'Heiße Schokolade', s2_desc: 'Unsere hausgemachte heiße Schokolade ist legendär. Reich und samtig.',
+    s3_title: 'Frühstück & Brunch', s3_desc: 'Hausgemachte Pfannkuchen, Croque-Monsieur, Thunfisch-Sandwiches.',
+    s4_title: 'Bier & Getränke', s4_desc: 'Tolle tschechische Biere und Softdrinks. Glühwein im Winter.',
+    s5_title: 'Desserts', s5_desc: 'Blaubeer-Pfannkuchen, Eis, Schokoladen-Baiser.',
+    s6_title: 'Wi-Fi & Komfort', s6_desc: 'Kostenloses Wi-Fi, freundliches Personal, keine Reservierung nötig.',
+    menu_label: 'Speisekarte', menu_title: 'Unser Sortiment',
+    tab_coffee: 'Kaffee', tab_food: 'Essen', tab_drinks: 'Getränke', tab_desserts: 'Desserts',
+    m_espresso: 'Stark und aromatisch — Grundlage jedes guten Cafés.',
+    m_cappuccino: 'Perfekte Balance aus Espresso und Milchschaum.',
+    m_flatwhite: 'Australischer Stil — stärker und cremiger als Latte.',
+    m_latte: 'Sanft und milchig. Ideal für einen ruhigen Morgen.',
+    m_americano: 'Espresso mit heißem Wasser — klar und erfrischend.',
+    m_hotchoc: 'Legendäre hausgemachte heiße Schokolade. Reich und samtig.',
+    m_croque: 'Klassisches französisches Sandwich mit Schinken, Käse und Béchamel.',
+    m_pancakes_name: 'Hausgemachte Pfannkuchen', m_pancakes: 'Luftige Pfannkuchen mit Heidelbeeren oder Ahornsirup.',
+    m_tuna_name: 'Thunfisch-Sandwich', m_tuna: 'Frisches Thunfisch-Sandwich mit Salat und Mayonnaise.',
+    m_club_name: 'Club Sandwich', m_club: 'Sandwich mit Huhn, Speck und Gemüse.',
+    m_beer_name: 'Tschechisches Bier', m_beer: 'Auswahl an Premium-Tschechischen Bieren.',
+    m_mulled_name: 'Glühwein', m_mulled: 'Wärmender Glühwein — saisonale Winterspezialität.',
+    m_juice_name: 'Frische Säfte', m_juice: 'Orangen-, Apfel- oder Zitrussaft. Frisch zubereitet.',
+    m_icecream_name: 'Eis', m_icecream: 'Premium-Eis in verschiedenen Geschmacksrichtungen.',
+    m_meringue_name: 'Schokoladen-Baiser', m_meringue: 'Knuspriges Baiser mit intensiver Schokoladenfüllung.',
+    m_bberry_name: 'Heidelbeer-Pfannkuchen', m_bberry: 'Pfannkuchen mit frischen Heidelbeeren und Sahne.',
+    badge_popular: 'Beliebt', badge_best: 'Bestes in Prag', badge_seasonal: 'Saisonal',
+    cont_label: 'Kontakt', cont_title: 'Besuchen Sie uns',
+    cl_address: 'Adresse', cl_phone: 'Telefon', cl_email: 'E-Mail', cl_hours: 'Öffnungszeiten',
+    day_mon: 'Mo–Fr', day_sat: 'Sa', day_sun: 'So', cl_closed: 'Geschlossen', cl_open_now: 'Jetzt geöffnet',
+    footer_copy: '© 2024 Café No. 3 Prag · Jakubská 3, Praha 1',
+  },
+  ru: {
+    nav_about: 'О нас', nav_services: 'Услуги', nav_menu: 'Меню', nav_contact: 'Контакты',
+    hero_label: 'Старый Город · Прага · С 2014 года',
+    hero_sub: 'Маленькое кафе с большой душой в сердце Праги',
+    meta_rating: 'Рейтинг', meta_address: 'Адрес', meta_open: 'Открыто',
+    scroll: 'Листайте',
+    about_label: 'О нас',
+    about_title: 'Место где\nвремя замедляется',
+    about_p1: 'Café No. 3 — уютное кафе в самом сердце Старого Города по адресу Jakubská 3. Четыре столика, домашняя еда, приветливый персонал — всё, что вам нужно.',
+    about_p2: 'Мы предлагаем авторский кофе, домашние блинчики, крок-месье и знаменитый горячий шоколад, который превосходит лучшие шоколадницы Праги.',
+    rating_text: 'Рейтинг Google',
+    adv1_title: 'Премиальный кофе', adv1_desc: 'Капучино, латте, флэт уайт — каждая чашка с любовью от владельца.',
+    adv2_title: 'Домашняя еда', adv2_desc: 'Всё готовится свежее. Блинчики, сэндвичи и крок-месье — только лучшее.',
+    adv3_title: 'Отличное расположение', adv3_desc: 'Шаговая доступность от Площади Республики, в тихом переулке Старого Города.',
+    adv4_title: 'Вегетарианское меню', adv4_desc: 'Предлагаем широкий выбор блюд для вегетарианцев.',
+    serv_label: 'Наши услуги', serv_title: 'Что мы предлагаем',
+    s1_title: 'Авторский кофе', s1_desc: 'Эспрессо, американо, капучино, латте, флэт уайт. Каждая чашка — маленькое искусство.',
+    s2_title: 'Горячий шоколад', s2_desc: 'Наш домашний горячий шоколад — легенда. Густой, бархатистый, настоящий.',
+    s3_title: 'Завтрак и бранч', s3_desc: 'Домашние блинчики, крок-месье, сэндвичи с тунцом.',
+    s4_title: 'Пиво и напитки', s4_desc: 'Отличное чешское пиво и безалкогольные напитки. Глинтвейн зимой.',
+    s5_title: 'Десерты', s5_desc: 'Черничные блинчики, мороженое, шоколадное безе.',
+    s6_title: 'Wi-Fi и уют', s6_desc: 'Бесплатный Wi-Fi, приветливый персонал, без бронирования.',
+    menu_label: 'Меню', menu_title: 'Наш ассортимент',
+    tab_coffee: 'Кофе', tab_food: 'Еда', tab_drinks: 'Напитки', tab_desserts: 'Десерты',
+    m_espresso: 'Крепкий и ароматный — основа каждого хорошего кафе.',
+    m_cappuccino: 'Идеальный баланс эспрессо и молочной пены.',
+    m_flatwhite: 'Австралийский стиль — крепче и нежнее латте.',
+    m_latte: 'Мягкий и молочный. Идеален для спокойного утра.',
+    m_americano: 'Эспрессо с горячей водой — чистый и освежающий.',
+    m_hotchoc: 'Легендарный домашний горячий шоколад. Густой и бархатистый.',
+    m_croque: 'Классический французский сэндвич с ветчиной, сыром и бешамелем.',
+    m_pancakes_name: 'Домашние блинчики', m_pancakes: 'Пышные домашние блинчики с черникой или кленовым сиропом.',
+    m_tuna_name: 'Сэндвич с тунцом', m_tuna: 'Свежий сэндвич с тунцом, салатом и майонезом.',
+    m_club_name: 'Клаб-сэндвич', m_club: 'Многослойный сэндвич с курицей, беконом и овощами.',
+    m_beer_name: 'Чешское пиво', m_beer: 'Выбор премиальных чешских сортов. Включая Raptor Ale.',
+    m_mulled_name: 'Глинтвейн', m_mulled: 'Согревающий глинтвейн — сезонная зимняя специальность.',
+    m_juice_name: 'Свежие соки', m_juice: 'Апельсиновый, яблочный или цитрусовый микс.',
+    m_icecream_name: 'Мороженое', m_icecream: 'Премиальное мороженое различных вкусов.',
+    m_meringue_name: 'Шоколадное безе', m_meringue: 'Хрустящее безе с насыщенной шоколадной начинкой.',
+    m_bberry_name: 'Черничные блинчики', m_bberry: 'Блинчики со свежей черникой и взбитыми сливками.',
+    badge_popular: 'Популярное', badge_best: 'Лучшее в Праге', badge_seasonal: 'Сезонное',
+    cont_label: 'Контакты', cont_title: 'Посетите нас',
+    cl_address: 'Адрес', cl_phone: 'Телефон', cl_email: 'Email', cl_hours: 'Часы работы',
+    day_mon: 'Пн–Пт', day_sat: 'Сб', day_sun: 'Вс', cl_closed: 'Закрыто', cl_open_now: 'Сейчас открыто',
+    footer_copy: '© 2024 Café No. 3 Прага · Jakubská 3, Praha 1',
+  }
+};
+
+let currentLang = 'cs';
+
+function setLang(lang) {
+  currentLang = lang;
+  const t = i18n[lang];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (t[key] !== undefined) el.textContent = t[key];
+  });
+  // Update html lang
+  document.documentElement.lang = lang;
+  // Update active lang buttons
+  document.querySelectorAll('.lang-btn, .footer-langs button').forEach(btn => {
+    btn.classList.toggle('active', btn.textContent.trim().toLowerCase() === lang);
+  });
+}
+
+// ── LOADER ──────────────────────────────────────────────
+window.addEventListener('load', () => {
+  const loader = document.getElementById('loader');
+  const progress = document.getElementById('loaderProgress');
+  let p = 0;
+  const interval = setInterval(() => {
+    p = Math.min(p + Math.random() * 15, 100);
+    progress.textContent = Math.floor(p) + '%';
+    if (p >= 100) {
+      clearInterval(interval);
+      setTimeout(() => {
+        loader.classList.add('fade-out');
+        setTimeout(() => { loader.style.display = 'none'; }, 800);
+      }, 400);
+    }
+  }, 80);
+});
+
+// ── CURSOR ───────────────────────────────────────────────
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+(function animCursor() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  if (cursor) { cursor.style.left = mx + 'px'; cursor.style.top = my + 'px'; }
+  if (ring) { ring.style.left = rx + 'px'; ring.style.top = ry + 'px'; }
+  requestAnimationFrame(animCursor);
+})();
+
+// ── NAV SCROLL ───────────────────────────────────────────
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ── MOBILE MENU ──────────────────────────────────────────
+function toggleMenu() {
+  document.getElementById('navLinks').classList.toggle('open');
+}
+document.querySelectorAll('.nav-links a').forEach(a => {
+  a.addEventListener('click', () => document.getElementById('navLinks').classList.remove('open'));
+});
+
+// ── MENU TABS ────────────────────────────────────────────
+function switchTab(id) {
+  document.querySelectorAll('.menu-tab').forEach((t, i) => {
+    const tabs = ['coffee','food','drinks','desserts'];
+    t.classList.toggle('active', tabs[i] === id);
+  });
+  document.querySelectorAll('.menu-panel').forEach(p => {
+    p.classList.toggle('active', p.id === 'panel-' + id);
+  });
+}
+
+// ── SCROLL REVEAL ────────────────────────────────────────
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ── SECTION TITLE i18n fix for multiline ─────────────────
+// Wrap em tags properly — override titles that have <em>
+const titleMap = {
+  cs: { about: 'Místo kde<br><em>čas zpomalí</em>', serv: 'Co <em>nabízíme</em>', menu: 'Náš <em>sortiment</em>', cont: 'Navštivte <em>nás</em>' },
+  en: { about: 'A place where<br><em>time slows down</em>', serv: 'What we <em>offer</em>', menu: 'Our <em>assortment</em>', cont: 'Visit <em>us</em>' },
+  de: { about: 'Ein Ort wo<br><em>die Zeit langsamer wird</em>', serv: 'Was wir <em>anbieten</em>', menu: 'Unser <em>Sortiment</em>', cont: 'Besuchen Sie <em>uns</em>' },
+  ru: { about: 'Место где<br><em>время замедляется</em>', serv: 'Что мы <em>предлагаем</em>', menu: 'Наш <em>ассортимент</em>', cont: 'Посетите <em>нас</em>' },
+};
+const sectionTitles = document.querySelectorAll('.section-title');
+// sectionTitles indices: 0=about, 1=services, 2=menu, 3=contact
+function updateTitles(lang) {
+  const m = titleMap[lang];
+  if (sectionTitles[0]) sectionTitles[0].innerHTML = m.about;
+  if (sectionTitles[1]) sectionTitles[1].innerHTML = m.serv;
+  if (sectionTitles[2]) sectionTitles[2].innerHTML = m.menu;
+  if (sectionTitles[3]) sectionTitles[3].innerHTML = m.cont;
+}
+const origSetLang = setLang;
+window.setLang = function(lang) { origSetLang(lang); updateTitles(lang); };
+</script>
+</body>
+</html>
